@@ -1,0 +1,78 @@
+# Publishes this n8n community node package to npm on every v* tag push.
+#
+# Starting May 1 2026, n8n requires community nodes submitted to the Creator
+# Portal to be published from GitHub Actions with an npm provenance statement.
+# Provenance lets anyone verify that this workflow built the package from this
+# repository and commit. GitHub signs that statement with OIDC, which is why
+# this job sets id-token: write.
+#
+# ─── ONE-TIME SETUP ────────────────────────────────────────────────────────────
+#
+# Option A — npm Automation Token:
+#   1. On npmjs.com: Access Tokens → Generate New Token → Granular Access Token.
+#      Scope it to n8n-nodes-lumiclip with "Read and write" publish permission.
+#   2. In GitHub: Settings → Secrets and variables → Actions → New secret.
+#      Name it NPM_TOKEN and paste the token value.
+#
+# Option B — OIDC Trusted Publishing (no long-lived secret):
+#   1. Log in to npmjs.com and open the package settings.
+#   2. Under Publish access → Trusted Publishers, click Add a publisher.
+#   3. Select GitHub Actions and fill in:
+#        Repository owner: lumiclip
+#        Repository name:  n8n-nodes-lumiclip
+#        Workflow name:    publish.yml
+#   4. Leave NPM_TOKEN unset. npm exchanges GitHub's OIDC token instead.
+#
+# Both options work with --provenance.
+#
+# ─── RELEASE ───────────────────────────────────────────────────────────────────
+#
+#   git tag v0.1.0
+#   git push origin v0.1.0
+#
+# The tag must match v*. Pushing it runs the checks, then:
+#   npm publish --provenance --access public
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Publish to npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+          npm publish --provenance --access public
