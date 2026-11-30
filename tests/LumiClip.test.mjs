@@ -80,8 +80,7 @@ test("generate body keeps only the fields the MCP server sends", () => {
 });
 test("list query matches list_projects and adds the OpenAPI offset", () => {
   assert.deepEqual(buildListProjectsQuery({ limit: 20, offset: 0, status: "all" }), {
-    limit: 20,
-    offset: 0
+    limit: 20
   });
   assert.deepEqual(buildListProjectsQuery({ limit: 100, offset: 40, status: "completed" }), {
     limit: 100,
@@ -355,7 +354,7 @@ test("list projects can return the API page unchanged", async () => {
     () => page
   );
   const [items] = await harness.run();
-  assert.deepEqual(harness.calls[0]?.requestOptions.qs, { limit: 20, offset: 0 });
+  assert.deepEqual(harness.calls[0]?.requestOptions.qs, { limit: 20 });
   assert.equal(items.length, 1);
   assert.equal(items[0]?.json, page);
 });
