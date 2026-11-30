@@ -227,7 +227,7 @@ export function buildListProjectsQuery(options: ListProjectsOptions): IDataObjec
 		query.limit = options.limit;
 	}
 
-	if (options.offset !== undefined) {
+	if (options.offset !== undefined && options.offset > 0) {
 		query.offset = options.offset;
 	}
 
