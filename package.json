@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-lumiclip",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n community node for LumiClip. Turn YouTube videos into captioned vertical clips.",
 	"license": "MIT",
 	"homepage": "https://www.lumiclip.ai",
